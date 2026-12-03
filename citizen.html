@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account – GramTax</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="app"><aside class="side"><a class="logo" href="index.html">GramTax</a>
+<button data-tab="dashboard" class="on">Dashboard</button><button data-tab="properties">My properties</button><button data-tab="pay">Pay tax</button>
+<button data-tab="receipts">Receipts</button><button data-tab="notifications">Notifications</button><button data-tab="profile">Profile</button>
+<button class="out" id="logout">Log out</button></aside>
+<main data-role="citizen">
+<section class="tab on" id="dashboard"><h2>Welcome, Ramesh</h2><div class="grid" id="dash-stats"></div><h3>Recent payments</h3><br><div id="dash-recent"></div></section>
+<section class="tab" id="properties"><h2>My properties</h2><div id="prop-table"></div></section>
+<section class="tab" id="pay"><h2>Pay tax</h2><div class="card" style="max-width:420px"><form id="payForm">
+<label for="payProp">Property</label><select id="payProp"></select>
+<label for="payAmt">Amount (₹)</label><input id="payAmt" readonly>
+<label for="payMode">Payment method</label><select id="payMode"><option>UPI</option><option>Debit / credit card</option><option>Net banking</option></select>
+<button class="btn" type="submit">Pay now</button></form></div></section>
+<section class="tab" id="receipts"><h2>Receipts</h2><div id="rec-table"></div></section>
+<section class="tab" id="notifications"><h2>Notifications</h2><div class="card" id="notes"></div></section>
+<section class="tab" id="profile"><h2>Profile</h2><div class="card" style="max-width:420px"><form id="profForm">
+<label>Full name</label><input value="Ramesh Patil"><label>Mobile</label><input value="9876543210"><label>Email</label><input type="email" value="ramesh@example.com"><label>Address</label><input value="Ward 3, Main Road, Belagavi">
+<button class="btn" type="submit">Save changes</button></form></div></section>
+</main></div><div id="toast"></div><script src="js/app.js"></script></body></html>

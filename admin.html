@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin – GramTax</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="app"><aside class="side"><a class="logo" href="index.html">GramTax</a>
+<button data-tab="overview" class="on">Overview</button><button data-tab="properties">Properties</button><button data-tab="rates">Tax rates</button>
+<button data-tab="payments">Payments</button><button data-tab="reminders">Reminders</button><button data-tab="reports">Reports</button>
+<button class="out" id="logout">Log out</button></aside>
+<main data-role="admin">
+<section class="tab on" id="overview"><h2>Overview</h2><div class="grid" id="ov-stats"></div></section>
+<section class="tab" id="properties"><h2>Properties</h2><div id="prop-table"></div></section>
+<section class="tab" id="rates"><h2>Tax rates</h2><div id="rate-table"></div><br><button class="btn" id="saveRates">Save rates</button></section>
+<section class="tab" id="payments"><h2>Payments</h2><div id="pay-table"></div></section>
+<section class="tab" id="reminders"><h2>Reminders</h2><p>Send an SMS reminder to every owner with dues.</p><br><div id="rem-table"></div><br><button class="btn alt" id="sendAll">Send to all</button></section>
+<section class="tab" id="reports"><h2>Reports</h2><div class="card" id="report"></div></section>
+</main></div><div id="toast"></div><script src="js/app.js"></script></body></html>
