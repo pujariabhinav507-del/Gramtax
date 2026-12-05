@@ -15,8 +15,10 @@ app.secret_key = os.getenv('SECRET_KEY', 'change-me')
 
 def q(sql, args=(), one=False, commit=False):
     con = mysql.connector.connect(
-        host=os.getenv('DB_HOST', 'localhost'), user=os.getenv('DB_USER', 'root'),
-        password=os.getenv('DB_PASSWORD', ''), database='gramtax')
+        host=os.getenv('DB_HOST', 'localhost'), port=int(os.getenv('DB_PORT', '3306')),
+        user=os.getenv('DB_USER', 'root'), password=os.getenv('DB_PASSWORD', ''),
+        database=os.getenv('DB_NAME', 'gramtax'),
+        ssl_disabled=os.getenv('DB_SSL', 'false').lower() != 'true')
     cur = con.cursor(dictionary=True)
     cur.execute(sql, args)
     if commit:
@@ -46,8 +48,30 @@ def dated(rows):
     return rows
 
 
-PROP = ("SELECT p.id, u.name AS owner, p.address AS addr, p.type, p.area, p.area*r.rate AS tax, p.status "
+PROP = ("SELECT p.id, u.name AS owner, p.address AS addr, p.type, p.area, p.area*r.rate AS tax, p.status, "
+        "p.latitude AS lat, p.longitude AS lng "
         "FROM properties p JOIN users u ON u.id=p.owner_id JOIN tax_rates r ON r.type=p.type")
+
+_geo_ready = False
+
+
+def ensure_geo():
+    """Adds latitude/longitude columns to an existing database (runs once)."""
+    global _geo_ready
+    if _geo_ready:
+        return
+    have = {r['c'] for r in q("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS "
+                              "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='properties'")}
+    for col in ('latitude', 'longitude'):
+        if col not in have:
+            q("ALTER TABLE properties ADD COLUMN %s DOUBLE NULL" % col, commit=True)
+    _geo_ready = True
+
+
+@app.before_request
+def prepare():
+    if request.path.startswith('/api/'):
+        ensure_geo()
 
 
 # ---------- Frontend files ----------
@@ -157,6 +181,20 @@ def c_profile():
 @need('admin')
 def a_props():
     return jsonify(q(PROP + " ORDER BY p.id"))
+
+
+@app.put('/api/admin/properties/<pid>/location')
+@need('admin')
+def a_set_location(pid):
+    d = request.get_json() or {}
+    try:
+        lat, lng = float(d.get('lat')), float(d.get('lng'))
+    except (TypeError, ValueError):
+        return jsonify(error='Invalid location.'), 400
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return jsonify(error='Invalid location.'), 400
+    q("UPDATE properties SET latitude=%s, longitude=%s WHERE id=%s", (lat, lng, pid), commit=True)
+    return jsonify(ok=True)
 
 
 @app.get('/api/admin/payments')

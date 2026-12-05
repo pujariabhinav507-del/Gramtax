@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My account – GramTax</title><link rel="stylesheet" href="css/style.css"></head><body>
+<title>My account – GramTax</title><link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body>
 <div class="app"><aside class="side"><a class="logo" href="index.html">GramTax</a>
 <button data-tab="dashboard" class="on">Dashboard</button><button data-tab="properties">My properties</button><button data-tab="pay">Pay tax</button>
 <button data-tab="receipts">Receipts</button><button data-tab="notifications">Notifications</button><button data-tab="profile">Profile</button>
@@ -17,4 +18,6 @@
 <section class="tab" id="profile"><h2>Profile</h2><div class="card" style="max-width:420px"><form id="profForm">
 <label>Full name</label><input id="pName" required><label>Mobile</label><input id="pMobile" readonly><label>Email</label><input id="pEmail" type="email"><label>Address</label><input id="pAddr">
 <button class="btn" type="submit">Save changes</button></form></div></section>
-</main></div><div id="toast"></div><script src="js/app.js"></script></body></html>
+</main></div><div id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script></body></html>
