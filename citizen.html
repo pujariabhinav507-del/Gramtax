@@ -5,7 +5,7 @@
 <button data-tab="receipts">Receipts</button><button data-tab="notifications">Notifications</button><button data-tab="profile">Profile</button>
 <button class="out" id="logout">Log out</button></aside>
 <main data-role="citizen">
-<section class="tab on" id="dashboard"><h2>Welcome, Ramesh</h2><div class="grid" id="dash-stats"></div><h3>Recent payments</h3><br><div id="dash-recent"></div></section>
+<section class="tab on" id="dashboard"><h2 id="welcome">Welcome</h2><div class="grid" id="dash-stats"></div><h3>Recent payments</h3><br><div id="dash-recent"></div></section>
 <section class="tab" id="properties"><h2>My properties</h2><div id="prop-table"></div></section>
 <section class="tab" id="pay"><h2>Pay tax</h2><div class="card" style="max-width:420px"><form id="payForm">
 <label for="payProp">Property</label><select id="payProp"></select>
@@ -15,6 +15,6 @@
 <section class="tab" id="receipts"><h2>Receipts</h2><div id="rec-table"></div></section>
 <section class="tab" id="notifications"><h2>Notifications</h2><div class="card" id="notes"></div></section>
 <section class="tab" id="profile"><h2>Profile</h2><div class="card" style="max-width:420px"><form id="profForm">
-<label>Full name</label><input value="Ramesh Patil"><label>Mobile</label><input value="9876543210"><label>Email</label><input type="email" value="ramesh@example.com"><label>Address</label><input value="Ward 3, Main Road, Belagavi">
+<label>Full name</label><input id="pName" required><label>Mobile</label><input id="pMobile" readonly><label>Email</label><input id="pEmail" type="email"><label>Address</label><input id="pAddr">
 <button class="btn" type="submit">Save changes</button></form></div></section>
 </main></div><div id="toast"></div><script src="js/app.js"></script></body></html>

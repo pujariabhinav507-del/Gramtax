@@ -6,7 +6,23 @@
 <button class="out" id="logout">Log out</button></aside>
 <main data-role="admin">
 <section class="tab on" id="overview"><h2>Overview</h2><div class="grid" id="ov-stats"></div></section>
-<section class="tab" id="properties"><h2>Properties</h2><div id="prop-table"></div></section>
+<section class="tab" id="properties"><h2>Properties</h2>
+<div class="grid">
+<div class="card"><h3>Add citizen</h3><form id="citForm">
+<label for="cName">Full name</label><input id="cName" required>
+<label for="cMobile">Mobile number (login ID)</label><input id="cMobile" maxlength="10" required>
+<label for="cEmail">Email</label><input id="cEmail" type="email">
+<label for="cAddr">Address</label><input id="cAddr">
+<label for="cPass">Temporary password</label><input id="cPass" type="text" required>
+<button class="btn" type="submit">Add citizen</button></form></div>
+<div class="card"><h3>Add property</h3><form id="propForm">
+<label for="pOwner">Owner</label><select id="pOwner" required></select>
+<label for="pAddr">Property address</label><input id="pAddr" required>
+<label for="pType">Type</label><select id="pType"></select>
+<label for="pArea">Area (sq ft)</label><input id="pArea" type="number" min="1" required>
+<button class="btn" type="submit">Add property</button></form></div>
+</div>
+<div id="prop-table"></div></section>
 <section class="tab" id="rates"><h2>Tax rates</h2><div id="rate-table"></div><br><button class="btn" id="saveRates">Save rates</button></section>
 <section class="tab" id="payments"><h2>Payments</h2><div id="pay-table"></div></section>
 <section class="tab" id="reminders"><h2>Reminders</h2><p>Send an SMS reminder to every owner with dues.</p><br><div id="rem-table"></div><br><button class="btn alt" id="sendAll">Send to all</button></section>
