@@ -1,16 +1,37 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GramTax – Pay house tax online</title><link rel="stylesheet" href="css/style.css"><script src="js/theme.js"></script></head><body>
 <header class="nav"><div class="wrap"><a class="logo" href="index.html">GramTax</a>
-<nav><a href="#how">How it works</a><a href="#about">About</a><a href="admin-login.html">Admin login</a><a class="btn" href="citizen-login.html">Citizen login</a></nav></div></header>
-<section class="hero"><div class="wrap"><h1>Pay your Gram Panchayat house tax from home.</h1>
-<p>View your property dues, pay online and download your receipt in minutes. No queues at the panchayat office.</p>
-<a class="btn alt" href="citizen-login.html">Pay house tax</a><a class="btn ghost" href="admin-login.html">Panchayat admin</a></div></section>
-<div class="wrap"><div class="grid">
-<div class="card stat"><b>1,240</b><span>Properties registered</span></div>
-<div class="card stat"><b>₹18.6 L</b><span>Tax collected this year</span></div>
-<div class="card stat"><b>87%</b><span>Households paid on time</span></div></div>
+<nav><a href="#features">Features</a><a href="#how">How it works</a><a href="admin-login.html">Admin login</a><a class="btn" href="citizen-login.html">Citizen login</a></nav></div></header>
+
+<section class="hero"><div class="wrap hero-grid"><div>
+<span class="pill">🌾 Digital Gram Panchayat</span>
+<h1>House tax, <em>paid in seconds.</em></h1>
+<p>See what you owe, pay with any UPI app and keep your receipts forever. No queues, no paperwork, no trips to the panchayat office.</p>
+<a class="btn alt" href="citizen-login.html">Pay house tax</a><a class="btn ghost" href="admin-login.html">Panchayat admin</a></div>
+<div class="visual"><div class="phone"><div class="ph-top">GramTax</div><div class="ph-amt">₹2,400</div><div class="ph-sub">House tax · P-101 · Ward 3</div><div class="ph-bar"><i></i></div><div class="ph-btn">Pay with UPI</div></div>
+<div class="float f1">✓ Receipt ready</div><div class="float f2">🛰 Satellite map</div></div></div></section>
+
+<div class="strip"><div class="wrap"><div class="grid">
+<div><b data-count="1240">1,240</b><span>Properties registered</span></div>
+<div><b data-count="1860000" data-pre="₹">₹18,60,000</b><span>Tax collected this year</span></div>
+<div><b data-count="87" data-suf="%">87%</b><span>Households paid on time</span></div></div></div></div>
+
+<div class="wrap">
+<section class="block" id="features"><h2>Everything the panchayat needs</h2><div class="grid">
+<div class="card feat"><span class="ico">📲</span><h3>Pay by UPI</h3><p>Pay securely from any UPI app in a few taps.</p></div>
+<div class="card feat"><span class="ico">🧾</span><h3>Instant receipts</h3><p>Every payment creates a receipt you can download anytime.</p></div>
+<div class="card feat"><span class="ico">🛰</span><h3>Satellite view</h3><p>See each property on a satellite map, right from your dashboard.</p></div>
+<div class="card feat"><span class="ico">🔔</span><h3>Smart reminders</h3><p>Get notified before dues pile up, with no missed deadlines.</p></div></div></section>
+
 <section class="block" id="how"><h2>How it works</h2><ol class="steps">
-<li>Log in with your property ID or mobile number.</li><li>Check the tax due on each of your properties.</li>
-<li>Pay by UPI, card or net banking.</li><li>Download your receipt instantly.</li></ol></section>
-<section class="block" id="about"><h2>About GramTax</h2><p>GramTax helps village panchayats collect house tax digitally, so citizens get clear dues and receipts, and officials get live payment records and reports.</p></section></div>
-<footer>© 2026 GramTax · Gram Panchayat Digital Services</footer></body></html>
+<li>Log in with your registered mobile number.</li><li>Check the tax due on each of your properties.</li>
+<li>Pay with UPI in a secure window.</li><li>Download your receipt instantly.</li></ol></section>
+
+<div class="cta"><h2>Ready to skip the queue?</h2><p>Join your village on GramTax today.</p><a class="btn alt" href="citizen-login.html">Log in and pay</a></div></div>
+<footer>© 2026 GramTax · Gram Panchayat Digital Services</footer>
+<script>
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('[data-count]').forEach(function(el){
+ var t=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'',s=null;
+ (function f(ts){s=s||ts;var p=Math.min((ts-s)/1400,1);el.textContent=pre+Math.round(t*p).toLocaleString('en-IN')+suf;if(p<1)requestAnimationFrame(f)})(performance.now());
+});
+</script></body></html>
