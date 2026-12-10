@@ -4,6 +4,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setT
 const table=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const tag=s=>`<span class="tag ${s}">${s}</span>`;
 const sum=l=>l.reduce((s,p)=>s+p.tax,0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function api(url,method='GET',body){
  const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -13,9 +14,72 @@ async function api(url,method='GET',body){
  return d;
 }
 
+// ---- Receipt (view, print, save as PDF) ----
+function words(n){
+ const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],
+ b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');
+ const three=x=>(x>99?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+ n=Math.round(Number(n)||0);let o='';
+ const cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,rest=n%1000;
+ if(cr)o+=three(cr)+' Crore ';if(lk)o+=two(lk)+' Lakh ';if(th)o+=two(th)+' Thousand ';if(rest)o+=three(rest);
+ return (o.trim()||'Zero')+' Rupees Only';
+}
+
+function ensureRcp(){
+ if($('#rcpModal'))return;
+ const st=document.createElement('style');
+ st.textContent=`#rcpModal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:1200;overflow:auto;padding:20px}
+#rcpModal.on{display:block}
+.rcp-actions{max-width:640px;margin:0 auto 14px;display:flex;gap:10px;justify-content:flex-end}
+.rcp-actions .btn{width:auto;margin:0}
+.rcp{max-width:640px;margin:0 auto;background:#fff;color:#12261c;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:'DM Sans',system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rcp-head{background:linear-gradient(135deg,#0f5c3f,#06301f);color:#fff;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.rcp-head h3{font:800 1.9rem 'Fraunces',Georgia,serif;margin:0}
+.rcp-head small{opacity:.8;display:block;margin-top:2px}
+.rcp-no{text-align:right;font-size:.85rem;opacity:.95}
+.rcp-no b{display:block;font-size:1.05rem;color:#ffd27a}
+.rcp-body{padding:28px 30px 20px;position:relative}
+.rcp-title{text-transform:uppercase;letter-spacing:2px;font-size:.78rem;color:#56665c;font-weight:700;margin-bottom:16px}
+.rcp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+.rcp-grid span{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.8px;color:#6b7a70}
+.rcp-grid b{font-size:1rem}
+.rcp-amt{margin:28px 0 6px;background:#e4f0e6;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rcp-amt small{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.8px;color:#56665c}
+.rcp-amt strong{font:800 2.3rem 'Fraunces',Georgia,serif;color:#0f5c3f}
+.rcp-words{font-size:.88rem;color:#56665c;font-style:italic;margin-top:4px}
+.rcp-stamp{position:absolute;right:30px;top:8px;border:4px solid #1a8458;color:#1a8458;border-radius:10px;padding:0 16px;font:800 1.6rem 'Fraunces',Georgia,serif;letter-spacing:3px;transform:rotate(-10deg);opacity:.85}
+.rcp-foot{border-top:2px dashed #d5ccb8;margin:0 30px;padding:16px 0 22px;font-size:.8rem;color:#6b7a70;text-align:center}
+@media(max-width:520px){.rcp-grid{grid-template-columns:1fr}.rcp-stamp{top:-4px;font-size:1.2rem}}
+@media print{body.print-rcp>*:not(#rcpModal){display:none!important}body.print-rcp{background:#fff!important}body.print-rcp #rcpModal{position:static;background:none;padding:0;overflow:visible;display:block}.rcp-actions{display:none!important}.rcp{box-shadow:none;border:1px solid #ddd;max-width:100%}@page{margin:14mm}}`;
+ document.head.appendChild(st);
+ const m=document.createElement('div');m.id='rcpModal';
+ m.innerHTML='<div class="rcp-actions"><button class="btn" id="rcpPrint" type="button">Print / Save as PDF</button><button class="btn alt" id="rcpClose" type="button">Close</button></div><div class="rcp" id="rcpPaper"></div>';
+ document.body.appendChild(m);
+ const close=()=>m.classList.remove('on');
+ $('#rcpClose').onclick=close;
+ m.onclick=e=>{if(e.target===m)close()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.addEventListener('afterprint',()=>document.body.classList.remove('print-rcp'));
+ $('#rcpPrint').onclick=()=>{document.body.classList.add('print-rcp');window.print();setTimeout(()=>document.body.classList.remove('print-rcp'),1500)};
+}
+
+function openReceipt(r,p,owner){
+ if(!r)return;
+ ensureRcp();p=p||{};
+ $('#rcpPaper').innerHTML=`<div class="rcp-head"><div><h3>GramTax</h3><small>Gram Panchayat · House Tax Receipt</small></div><div class="rcp-no">Receipt no.<b>${esc(r.no)}</b>${esc(r.date)}</div></div>
+<div class="rcp-body"><div class="rcp-stamp">PAID</div><div class="rcp-title">Payment details</div><div class="rcp-grid">
+<div><span>Paid by</span><b>${esc(owner)}</b></div><div><span>Payment method</span><b>${esc(r.mode)}</b></div>
+<div><span>Property ID</span><b>${esc(r.pid)}</b></div><div><span>Property type</span><b>${esc(p.type||'—')}</b></div>
+<div><span>Address</span><b>${esc(p.addr||'—')}</b></div><div><span>Area</span><b>${p.area?esc(p.area)+' sq ft':'—'}</b></div></div>
+<div class="rcp-amt"><div><small>Amount paid</small><div class="rcp-words">${words(r.amt)}</div></div><strong>${inr(r.amt)}</strong></div></div>
+<div class="rcp-foot">This is a computer-generated receipt and does not need a signature.<br>Thank you for paying your house tax on time.</div>`;
+ $('#rcpModal').classList.add('on');
+}
+
 // ---- Satellite map (Leaflet + Esri imagery, no API key needed) ----
 const DEFAULT_CENTER=[15.8497,74.4977]; // where the map opens when a property has no location yet
-let ALL=[],reload=()=>{},IS_ADMIN=false,map=null,marker=null;
+let ALL=[],RECS=[],reload=()=>{},IS_ADMIN=false,map=null,marker=null;
 
 function ensureModal(){
  if($('#mapModal'))return;
@@ -77,6 +141,7 @@ async function init(role){
  const loc=p=>(A||p.lat!=null)?`<button class="btn ghost" data-map="${p.id}">${p.lat!=null?'Map':'Set location'}</button>`:'Not set';
  const rows=l=>l.map(p=>[p.id,...(A?[p.owner]:[]),p.addr,p.type,p.area+' sq ft',inr(p.tax),tag(p.status),loc(p)]);
  const stat=(n,l)=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`;
+ const rcpBtn=r=>`<button class="btn ghost" data-rcp="${r.no}">View / Print</button>`;
  $('#prop-table').onclick=e=>{const b=e.target.closest('[data-map]');if(!b)return;const p=ALL.find(x=>x.id===b.dataset.map);if(p)openMap(p)};
 
  if(!A){
@@ -86,10 +151,10 @@ async function init(role){
   const setAmt=()=>{const p=props.find(x=>x.id===$('#payProp').value);$('#payAmt').value=p&&p.status!=='Paid'?p.tax:0};
   const loadNotes=async()=>{const n=await api('/api/citizen/notifications');$('#notes').innerHTML=n.map(m=>`<div class="note">${m}</div>`).join('')||'<p>No notifications yet.</p>'};
   const load=async()=>{
-   props=await api('/api/citizen/properties');ALL=props;const rec=await api('/api/citizen/receipts');
+   props=await api('/api/citizen/properties');ALL=props;const rec=await api('/api/citizen/receipts');RECS=rec;
    $('#dash-stats').innerHTML=stat(props.length,'Properties')+stat(inr(sum(props.filter(p=>p.status!=='Paid'))),'Total due')+stat(rec.length,'Receipts');
    $('#dash-recent').innerHTML=table(['Receipt','Date','Amount'],rec.slice(0,5).map(r=>[r.no,r.date,inr(r.amt)]));
-   $('#rec-table').innerHTML=table(['Receipt no.','Date','Property','Amount','Method',''],rec.map(r=>[r.no,r.date,r.pid,inr(r.amt),r.mode,'<button class="btn ghost" onclick="window.print()">Download</button>']));
+   $('#rec-table').innerHTML=table(['Receipt no.','Date','Property','Amount','Method',''],rec.map(r=>[r.no,r.date,r.pid,inr(r.amt),r.mode,rcpBtn(r)]));
    $('#prop-table').innerHTML=table(head,rows(props));
    const cur=$('#payProp').value;
    $('#payProp').innerHTML=props.map(p=>`<option value="${p.id}">${p.id} – ${p.addr}</option>`).join('');
@@ -97,6 +162,7 @@ async function init(role){
    setAmt();
   };
   reload=load;
+  $('#rec-table').onclick=e=>{const b=e.target.closest('[data-rcp]');if(!b)return;const r=RECS.find(x=>x.no===b.dataset.rcp);if(r)openReceipt(r,ALL.find(x=>x.id===r.pid),me.name)};
   $('#payProp').onchange=setAmt;
   $('#payForm').onsubmit=async e=>{e.preventDefault();
    try{await api('/api/citizen/pay','POST',{property_id:$('#payProp').value,method:$('#payMode').value});toast('Payment successful. Receipt added.');load();loadNotes()}catch{}};
@@ -106,7 +172,7 @@ async function init(role){
  } else {
   const load=async()=>{
    const props=await api('/api/admin/properties'),pays=await api('/api/admin/payments'),rates=await api('/api/admin/rates'),cits=await api('/api/admin/citizens');
-   ALL=props;
+   ALL=props;RECS=pays;
    const tot=sum(props),col=sum(props.filter(p=>p.status==='Paid')),dues=props.filter(p=>p.status!=='Paid');
    $('#ov-stats').innerHTML=stat(props.length,'Properties')+stat(cits.length,'Citizens')+stat(inr(col),'Collected')+stat(inr(tot-col),'Outstanding')+stat((tot?Math.round(col/tot*100):0)+'%','Collection rate');
    $('#prop-table').innerHTML=table(head,rows(props));
@@ -115,13 +181,14 @@ async function init(role){
    $('#pType').innerHTML=rates.map(r=>`<option>${r.type}</option>`).join('');
    if(o)$('#pOwner').value=o;if(t)$('#pType').value=t;
    $('#rate-table').innerHTML=table(['Property type','Rate (₹ per sq ft per year)'],rates.map(r=>[r.type,`<input type="number" min="0" value="${r.rate}" data-type="${r.type}">`]));
-   $('#pay-table').innerHTML=table(['Receipt','Date','Property','Owner','Amount','Method'],pays.map(r=>[r.no,r.date,r.pid,r.owner,inr(r.amt),r.mode]));
+   $('#pay-table').innerHTML=table(['Receipt','Date','Property','Owner','Amount','Method',''],pays.map(r=>[r.no,r.date,r.pid,r.owner,inr(r.amt),r.mode,rcpBtn(r)]));
    $('#rem-table').innerHTML=dues.length?table(['Owner','Property','Amount due',''],dues.map(p=>[p.owner,p.id,inr(p.tax),`<button class="btn ghost" data-id="${p.id}">Send</button>`])):'<p>No dues. Every owner has paid.</p>';
    const types=[...new Set(props.map(p=>p.type))];
    $('#report').innerHTML='<h3>Tax collected by property type</h3><br>'+types.map(t=>{const v=sum(props.filter(p=>p.type===t&&p.status==='Paid'));
     return `<div>${t}: ${inr(v)}</div><div class="bar" style="width:${Math.max(tot?v/tot*200:0,2)}%"></div>`}).join('')+'<button class="btn ghost" onclick="window.print()">Print report</button>';
   };
   reload=load;
+  $('#pay-table').onclick=e=>{const b=e.target.closest('[data-rcp]');if(!b)return;const r=RECS.find(x=>x.no===b.dataset.rcp);if(r)openReceipt(r,ALL.find(x=>x.id===r.pid),r.owner)};
   $('#citForm').onsubmit=async e=>{e.preventDefault();
    try{await api('/api/admin/citizens','POST',{name:$('#cName').value,mobile:$('#cMobile').value,email:$('#cEmail').value,address:$('#cAddr').value,password:$('#cPass').value});
     toast('Citizen added. They can log in with their mobile number.');e.target.reset();load()}catch{}};
