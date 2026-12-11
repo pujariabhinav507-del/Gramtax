@@ -6,7 +6,16 @@
   var start = saved() || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   root.setAttribute('data-theme', start);
 
+  var css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'css/extras.css';
+  document.head.appendChild(css);
+
   document.addEventListener('DOMContentLoaded', function () {
+    var s = document.createElement('script');
+    s.src = 'js/extras.js';
+    document.body.appendChild(s);
+
     var b = document.createElement('button');
     b.id = 'themeBtn';
     b.type = 'button';
